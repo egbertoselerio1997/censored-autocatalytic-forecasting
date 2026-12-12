@@ -1,0 +1,5 @@
+# Preserve exact bytes of the four hashed reference artifacts.
+experiments/reference_check.py -text whitespace=cr-at-eol
+experiments/revised_odds.py -text whitespace=cr-at-eol
+experiments/revision_protocol.md -text whitespace=cr-at-eol
+experiments/revision_results/forecasts.csv -text whitespace=cr-at-eol

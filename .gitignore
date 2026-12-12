@@ -5,4 +5,14 @@ __pycache__/
 /data/raw/
 /results/*
 !/results/README.md
-manuscript/
+/manuscript/manuscript_bundle.zip
+
+/manuscript/*.aux
+/manuscript/*.bbl
+/manuscript/*.blg
+/manuscript/*.fdb_latexmk
+/manuscript/*.fls
+/manuscript/*.log
+/manuscript/*.out
+/manuscript/*.spl
+/manuscript/*.synctex.gz

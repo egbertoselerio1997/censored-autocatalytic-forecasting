@@ -1,4 +1,4 @@
-"""Censored autocatalytic odds continuation of week-two methane gain (round-two candidate)."""
+"""Shared odds kinetics and calibration for activity-adjusted continuation."""
 
 from concurrent.futures import ProcessPoolExecutor
 
@@ -38,7 +38,7 @@ class Prefix:
     def __init__(self,d,impute_from=None):
         self.n=len(d)
         self.sub=np.array([SUBSTRATES.index(s) for s in d.substrate])
-        self.y=d.gain.to_numpy()
+        self.y=d.gain.to_numpy() if 'gain' in d else None
         self.q=d.anchor.to_numpy()/d.feed_gvs.to_numpy()
         self.isr=d.inoc_gvs.to_numpy()/d.feed_gvs.to_numpy()
         self.h=d.h.to_numpy(); self.cell=d.a.to_numpy()/4

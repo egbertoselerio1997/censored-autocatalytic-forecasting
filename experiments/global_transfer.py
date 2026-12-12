@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import t
 
 from methane_forecast import global_archive, odds
 from methane_forecast.benchmark import OUT, ROOT, folds, losses, weights
@@ -55,7 +54,7 @@ def implementation():
     return {str(p.name): digest(p if p.is_absolute() else ROOT / p) for p in paths}
 
 
-def fit_and_forecast(dev, target):
+def fit_and_forecast(dev, target, *, restrictions=True):
     dev, target = dev.copy(), target.copy()
     if set(dev.lab.astype(str)) & set(target.lab.astype(str)) or "gain" in target:
         raise ValueError("Transfer features must not contain any target labels or training-group IDs")
@@ -67,7 +66,8 @@ def fit_and_forecast(dev, target):
     prediction = target[KEYS].copy()
     prediction["logistic"] = target.logistic.to_numpy()
     settings = [dict(model="logistic", setting="bottle-local prefix fit")]
-    for name in odds.VARIANTS:
+    variants = odds.VARIANTS if restrictions else (CANDIDATE,)
+    for name in variants:
         theta, plateau, _, opt, error = odds.fit(dev, name, i)
         p = odds.Prefix(data, i if opt["impute"] else None)
         prediction[name] = odds.forecast(theta, plateau, p, opt)[j]
@@ -90,7 +90,7 @@ def fit_and_forecast(dev, target):
         value, option = min(((risk(p), p) for p in options), key=lambda r: r[0])
         prediction[name] = model.predict(key, option, i, j)
         settings.append(dict(model=name, setting=repr(option), training_validation_mae=value))
-    pred = prediction[list(MODELS)]
+    pred = prediction[[*variants,*FIXED,"logistic",*LOADING,MATCHED,ABSOLUTE]]
     if not np.isfinite(pred).all().all() or (pred < 0).any().any():
         raise ValueError("Incomplete or negative locked forecasts")
     return prediction, pd.DataFrame(settings)
@@ -132,12 +132,10 @@ def paired_tables(data):
         strata_labs.append(lab.reset_index().assign(group=group))
         for name in MODELS:
             difference = lab[CANDIDATE]-lab[name]
-            contrast = lab[CANDIDATE]-.9*lab[name]
             n = len(lab)
             rows.append(dict(group=group, model=name, labs=n, bottles=g.bottle.nunique(),
                              lab_mae=lab[name].mean(), ml_mae=ml[name].mean(), lab_median=lab[name].median(),
-                             odds_wins=(difference < 0).sum(), improvement=1-lab[CANDIDATE].mean()/lab[name].mean(),
-                             margin_mean=contrast.mean(), margin_upper=contrast.mean()+t.ppf(.95, n-1)*contrast.std()/np.sqrt(n)))
+                             odds_wins=(difference < 0).sum(), improvement=1-lab[CANDIDATE].mean()/lab[name].mean()))
     return pd.DataFrame(rows), pd.concat(strata_labs, ignore_index=True)
 
 

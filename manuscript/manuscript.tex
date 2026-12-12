@@ -1,0 +1,392 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,adjustbox,graphicx,float}
+\usepackage[hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\corref#1{}}
+\setlength{\emergencystretch}{3em}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\floatpagefraction}{0.72}
+\makeatletter
+\newcommand{\tabrows}[1]{\csname table:#1\endcsname}
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty\let\@oddfoot\@empty\let\@evenfoot\@oddfoot}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{12\p@ \@plus 6\p@ \@minus 3\p@}%
+  {3\p@ \@plus 6\p@ \@minus 3\p@}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{12\p@ \@plus 6\p@ \@minus 3\p@}%
+  {\p@}{\normalfont\normalsize\bfseries}}
+\makeatother
+\keywordtitle{\upshape Keywords}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+%% BEGIN AUTO:evidence
+\newcommand{\DevelopmentOdds}{0.14093}
+\newcommand{\DevelopmentTrees}{0.19721}
+\newcommand{\HoldoutOdds}{0.08244}
+\newcommand{\HoldoutTrees}{0.10629}
+\newcommand{\EvaluationOdds}{0.13889}
+\newcommand{\EvaluationTrees}{0.18653}
+\newcommand{\OmitTwoOdds}{0.1472}
+\newcommand{\OmitTwoTrees}{0.1586}
+\newcommand{\OmitThreeOdds}{0.1460}
+\newcommand{\OmitThreeTrees}{0.1424}
+\newcommand{\ReferenceOdds}{0.04917}
+\newcommand{\ReferenceTrees}{0.06738}
+\expandafter\def\csname table:panel\endcsname{%
+Activity-adjusted odds & 0.14093 & 0.08244 & 0.13889 & 0.04917 \\
+Ridge & 0.26774 & 0.15043 & 0.27335 & 0.11263 \\
+ExtraTrees & 0.19721 & 0.10629 & 0.18653 & 0.06738 \\
+XGBoost & 0.20289 & 0.13446 & 0.20359 & 0.05945 \\
+CatBoost (squared loss) & 0.20410 & 0.11594 & 0.24355 & 0.07395 \\
+ExtraTrees + net features & 0.18613 & 0.10880 & 0.20453 & 0.05230 \\
+CatBoost (absolute loss) & 0.22871 & 0.10930 & 0.23230 & 0.06205 \\
+Logistic & 0.60113 & 0.28395 & 0.37681 & 0.17327 \\
+Persistence & 0.55594 & 0.42078 & 0.58135 & 0.35427 \\
+Last slope & 0.45484 & 0.33109 & 0.41551 & 0.54312 \\
+Class median & 0.36392 & 0.23834 & 0.32748 & 0.14729 \\
+First order & 0.50833 & 0.40480 & 0.45120 & 0.40677 \\
+Gompertz & 0.44051 & 0.26551 & 0.37981 & 0.22140 \\
+}
+\expandafter\def\csname table:volume\endcsname{%
+Activity-adjusted odds & 112.3 & 63.4 & 98.0 & 32.0 \\
+Ridge & 238.1 & 138.4 & 221.9 & 100.1 \\
+ExtraTrees & 137.2 & 76.1 & 141.0 & 44.2 \\
+XGBoost & 144.9 & 101.5 & 130.0 & 34.7 \\
+CatBoost (squared loss) & 146.9 & 95.2 & 165.7 & 45.3 \\
+ExtraTrees + net features & 125.1 & 78.3 & 144.9 & 34.2 \\
+CatBoost (absolute loss) & 159.7 & 82.5 & 165.2 & 34.4 \\
+Logistic & 487.2 & 246.9 & 320.6 & 130.5 \\
+Persistence & 502.1 & 351.2 & 511.9 & 228.1 \\
+Last slope & 546.5 & 297.2 & 529.6 & 327.5 \\
+Class median & 213.5 & 175.5 & 270.5 & 113.8 \\
+First order & 696.3 & 381.5 & 655.2 & 280.9 \\
+Gompertz & 458.1 & 237.3 & 354.8 & 145.1 \\
+}
+\expandafter\def\csname table:subsets\endcsname{%
+Evaluation & Cellulose & 23 & 117 & 0.1431 & 0.2209 & 0.2255 \\
+Evaluation & Straw & 22 & 66 & 0.1309 & 0.1238 & 0.1302 \\
+Evaluation & Round 1 & 23 & 131 & 0.1528 & 0.1982 & 0.1851 \\
+Evaluation & Round 2 & 16 & 52 & 0.1302 & 0.2058 & 0.2718 \\
+Reference & Cellulose & 6 & 47 & 0.0431 & 0.0543 & 0.0481 \\
+Reference & Straw & 5 & 22 & 0.0646 & 0.1065 & 0.0664 \\
+Reference & Round 1 & 6 & 47 & 0.0522 & 0.0788 & 0.0643 \\
+Reference & Round 2 & 6 & 22 & 0.0462 & 0.0560 & 0.0403 \\
+}
+\expandafter\def\csname table:paired\endcsname{%
+Development & ExtraTrees & -0.0563 & -0.1052 & -0.0073 & 15/22 \\
+Development & Augmented & -0.0452 & -0.0920 & 0.0016 & 15/22 \\
+Holdout & ExtraTrees & -0.0238 & -0.0427 & -0.0049 & 11/12 \\
+Holdout & Augmented & -0.0264 & -0.0487 & -0.0040 & 9/12 \\
+Evaluation & ExtraTrees & -0.0476 & -0.1203 & 0.0250 & 13/23 \\
+Evaluation & Augmented & -0.0656 & -0.1525 & 0.0212 & 12/23 \\
+Reference & ExtraTrees & -0.0182 & -0.0370 & 0.0006 & 5/6 \\
+Reference & Augmented & -0.0031 & -0.0335 & 0.0273 & 4/6 \\
+}
+\expandafter\def\csname table:restrictions\endcsname{%
+Activity-adjusted odds & 0.14093 & 0.08244 & 0.13889 & 0.04917 \\
+No activity adjustment & 0.14360 & 0.08292 & 0.14818 & 0.06877 \\
+Symmetric trend & 0.14142 & 0.08215 & 0.14476 & 0.04913 \\
+Numerical clipping only & 0.14093 & 0.08244 & 0.17148 & 0.04917 \\
+}
+\expandafter\def\csname table:distribution\endcsname{%
+Development & 0.0771 & 0.0789 & 0.0306 & -0.0592 \\
+Holdout & 0.0593 & 0.0720 & -0.0264 & -0.0491 \\
+Evaluation & 0.0844 & 0.0746 & -0.0482 & -0.0467 \\
+Reference & 0.0346 & 0.0561 & -0.0372 & -0.0264 \\
+}
+%% END AUTO:evidence
+\journal{Bioresource Technology}
+\begin{document}
+\begin{frontmatter}
+\title{Kinetics-informed machine learning for early methane production forecasting in batch anaerobic digestion}
+\author[usc]{Egberto F. Selerio Jr.\corref{cor}}
+\ead{egbertoselerio@gmail.com}
+\cortext[cor]{Corresponding author}
+\affiliation[usc]{organization={Engineering Research and Development for Technology, University of San Carlos},city={Cebu City},country={Philippines}}
+\begin{abstract}
+Early anaerobic digestion measurements reveal conversion activity but incompletely characterize remaining methane production capacity. Activity-adjusted odds continuation (AAOC), a kinetics-informed machine learning model, learns substrate-specific capacity scales and shared parameters from historical assays and adapts forecasts to recent production and inoculum contribution. Thirteen methods predicted additional gross methane near day 14 from first-week measurements using 1,353 bottles from two interlaboratory campaigns. Calibration used 664 bottles from 22 laboratories. Relative to ExtraTrees, AAOC reduced laboratory-balanced mean absolute fractional errors by 22.4\% and 25.5\% in the European holdout and global evaluation cohorts, respectively; both informed structural design. In the post-specification reference cohort (69 bottles, six laboratories), AAOC achieved the lowest mean error (0.04917 versus 0.05230 for augmented ExtraTrees), although paired differences remained uncertain. Activity adjustment improved mean accuracy in all cohorts. These findings support interpretable kinetic learning for methane forecasting from incomplete batch records.
+\end{abstract}
+\begin{keyword}
+Anaerobic digestion \sep Biochemical methane potential \sep Methane forecasting \sep Machine learning \sep Autocatalytic kinetics
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+Anaerobic digestion enables the recovery of renewable energy from organic residues through the biological conversion of degradable matter into methane. Biochemical methane potential (BMP) assays are essential for characterizing the methane yield and conversion behavior of bioresources. These assays monitor methane accumulation in bottles containing substrate and inoculum until production becomes sufficiently small \citep{holliger,holliger2021}. Although ultimate BMP is central to substrate characterization, a different quantity is needed during the assay: the methane that is likely to accumulate before a subsequent measurement. Anticipating this increment could help laboratories prioritize observations, plan gas handling and interpret ongoing conversion. The challenge is to forecast the next stage of production before the available measurements reveal the complete kinetic trajectory.
+
+Early production records contain useful information about the current activity of an assay but may be insufficient to identify its remaining methane production capacity. Two bottles with comparable recent methane increments can be at different stages of conversion and have markedly different amounts of degradable matter remaining. Inoculum activity, substrate accessibility, loading conditions and measurement practices can further alter the apparent kinetics \citep{koch,hafner2020,hafner2022,hafner2026}. Large interlaboratory studies have documented substantial variability in kinetic estimates even when ultimate yields are comparatively reproducible. Thus, forecasting from an incomplete record is not simply a curve-fitting problem; it also requires deciding how information from related assays can inform the continuation of an individual batch.
+
+First-order, Gompertz and logistic models provide established descriptions of cumulative methane production, while multiple-pool models accommodate substrates with fractions that degrade at different rates \citep{pererva,ware,zwietering,brule}. Early identification of kinetic parameters has been investigated to accelerate estimation of ultimate BMP \citep{dasilva}. However, independently fitting a saturation curve to short records can yield similar fits for substantially different combinations of capacity and conversion rate, particularly before the inflection point. Previous research has shown how statistical and kinetic models can exploit historical assays to estimate ultimate BMP from initial gas production \citep{stromberg}. More recently, \citet{hunter2024} trained an artificial neural network on initial gas production from 446 tests to predict total biogas potential. These studies establish the value of historical learning from incomplete assays, but their prediction target differs from the finite-horizon increment considered here. A forecast of ultimate yield does not, by itself, specify how much methane will be produced before the next observation.
+
+Machine learning has broadened the predictive capabilities of anaerobic digestion models. Applications include biogas prediction in high-solids systems \citep{ganeshan2024}, optimization of data preparation and learning settings for dynamic methane prediction \citep{meola,meola2025}, interpretation of environmental and microbial influences \citep{guo2025}, and prediction of commercial-scale performance under heterogeneous feedstocks and operating conditions \citep{long2025}. \citet{kim2026} further demonstrated the value of transferring optimized learning settings between digesters with limited data. Empirical regressors can learn complex predictive relationships, but their functional structure does not necessarily express how remaining conversion capacity and recent production jointly govern subsequent methane accumulation. Hybrid modeling offers an alternative. For example, \citet{ge2024} incorporated machine learning estimates of kinetic parameters into the Anaerobic Digestion Model No.~1 for continuous digestion, while \citet{murali2026} reviewed the integration of mechanistic, microbial and data-driven approaches. These developments motivate a complementary architecture for batch assays in which kinetic structure determines how historical information is translated into a short-term forecast.
+
+The research problem addressed here is how to learn methane production characteristics across historical assays and use them to forecast an incompletely observed batch without independently estimating its entire saturation curve. Three related requirements motivate the formulation. First, a substrate-specific capacity estimate should reflect the information contained in historical trajectories while respecting production already observed. Second, recent conversion activity should inform the remaining production estimate and the rate of continuation, particularly when a batch approaches the capacity typical of its substrate. Third, kinetic continuation must remain well defined when correction for methane produced by inoculum yields a trajectory incompatible with a positive conversion stock. The interaction of a declining reserve and an increasing conversion stock, as represented in logistic mineralization models \citep{simkins}, provides a mathematical basis for integrating these requirements.
+
+This study develops activity-adjusted odds continuation (AAOC), a kinetics-informed supervised learning architecture. AAOC learns substrate-specific capacity scales and shared parameters by minimizing historical forecasting errors. For a new batch, it conditions the capacity on methane already produced, adjusts the remaining reserve using recent production, and analytically continues a local autocatalytic kinetic law. Rate extrapolation accounts for changes in successive increments, while an explicit admissibility criterion selects an alternative forecast when the inoculum-corrected trajectory cannot support the kinetic transformation. The novelty lies in this integration of pooled learning, observation-dependent reserve estimation and admissible kinetic continuation for finite-horizon prediction, rather than in the logistic law alone. The resulting quantities provide explicit descriptors of the forecast without requiring them to represent independently measured biochemical states.
+
+The study addresses three questions: (i) how accurately can learned substrate-specific production characteristics support finite-horizon forecasts at laboratories excluded from numerical calibration; (ii) how does kinetic learning compare with independently fitted kinetic curves and tuned empirical regressors given the same early record; and (iii) how do reserve adjustment, rate extrapolation and kinetic admissibility contribute to performance under heterogeneous production conditions? We examine these questions using two international BMP campaigns and distinguish cohorts that informed structural design from a reference cohort assessed after specification. The study contributes an interpretable architecture for learning the continuation of incomplete batch trajectories and evidence on its predictive behavior across laboratory conditions relevant to bioresource characterization and assay monitoring.
+
+\section{Materials and methods}\label{sec:design}
+\subsection{Interlaboratory methane assay datasets}
+The two international interlaboratory archives provide repeated production trajectories and inoculum controls under varied laboratory conditions. The European interlaboratory archive \citep{hafner2020,hafner2022} contains gross cumulative methane measurements from cellulose (CEL), three commercial substrates (SA, SB and SC) and wheat straw (SD). We used reported quantities at standard conditions and treated the physical test identifier as the unit containing replicate bottles and feeds. Substrate and inoculum quantities were expressed in grams of volatile solids (VS). Control bottles without added substrate supplied the background methane production per gram of inoculum VS.
+
+The later global campaign comprised two rounds in 2023--2024, with 25 evaluation and six reference laboratories \citep{hafner2026}. Cellulose and wheat straw provide contrasting reference substrates and were the only global campaign materials with direct counterparts among the European calibration classes. Cross-campaign evaluation therefore concerns represented substrates rather than previously unseen substrate classes. We used measured VS concentrations and retained the grouping of bottles by submission file for matching blanks. The reference laboratories had experience with interlaboratory comparisons and were analysed separately. Anonymized evaluation identifiers do not establish institutional separation between campaigns.
+
+\subsection{Forecast construction}
+A production bottle required three or more distinct positive observation times through day 7, a final first-week reading on days 5--7 with positive cumulative volume, and an observed endpoint on days 13--15. We selected the endpoint nearest day 14, taking the earlier observation for ties. The last first-week time defined \(a\), and the actual endpoint time defined \(a+h\). We used \(\delta=a/4\) for the recent production intervals. Linear interpolation at fractions of the available record used no readings after \(a\). For missing origins we extended the first observed value back to day zero (15 holdout and five global evaluation bottles).
+
+For each eligible blank we used at least two readings at or before the target bottle's anchor, spanning \(a/2\). We interpolated to \(a/2,3a/4,a\), carrying forward the last eligible reading if necessary, and took the median across blanks at each time. If no blank qualified, AAOC used the median specific volume per elapsed day at each fraction among training bottles with eligible blanks, multiplied by the corresponding elapsed time. This affected 21 development bottles and 18 holdout bottles. All global bottles had eligible blanks. The endpoint was determined retrospectively from the actual sampling schedule, and finalized gas corrections may not have been available at the forecast origin. The evaluation therefore emulates retrospective forecasts rather than prospective issuance at a predetermined horizon.
+
+\subsection{Kinetics-informed learning architecture}\label{sec:model}
+AAOC separates learning from prediction. Historical methane assays supply substrate-specific capacity scales and shared parameters through supervised calibration. At prediction, the model summarizes the early methane record and inoculum controls, estimates the remaining reserve, and determines whether the reconstructed conversion state supports autocatalytic continuation. If admissible, it extrapolates the local kinetic rate and adds the predicted inoculum contribution; otherwise it forecasts directly from gross methane production. The following subsections develop each step in the order in which it enters the forecast.
+\subsubsection{Forecast target and recent methane production}
+Consider production bottles indexed by \(i\), grouped by laboratory and known substrate class \(s\). Let \(V(t)\) denote cumulative gross methane volume, \(a>0\) the forecast origin, \(A=V(a)>0\) and \(h>0\) the forecast horizon. Suppressing the bottle index, define the fractional methane gain, the predicted additional methane volume and the predicted cumulative volume, respectively:
+\begin{equation}
+ g=\frac{V(a+h)-A}{A},\qquad
+ \widehat{\Delta V}=A\hat g,\qquad \widehat V(a+h)=A(1+\hat g).
+ \label{eq:target}
+\end{equation}
+Normalizing the additional methane by the recorded volume makes the forecast comparable across bottles of different production scales. For example, a fractional error of 0.10 at an origin volume of 400 mL represents a 40 mL volume error, regardless of the actual subsequent increment. To distinguish substrate conversion from methane generated by the inoculum, let \(S>0\) and \(I\) denote the masses of substrate and inoculum volatile solids (VS), respectively, and \(b(t)\) the cumulative methane volume per unit inoculum VS estimated from blanks. Set \(Q=A/S\), \(r=I/S\) and \(z=Q-rb(a)\). Here \(z\) is the specific methane production after inoculum correction at the forecast origin. With no background take \(r=0\) and \(b=0\).
+
+To characterize recent conversion activity and its evolution, use two adjacent intervals of equal width \(\delta\), where \(0<2\delta\le a\). For \(x(t)=V(t)/S-rb(t)\), define
+\begin{align}
+ \nu_1&=[x(a-\delta)-x(a-2\delta)]_+,&
+ \nu_2&=[x(a)-x(a-\delta)]_+, \label{eq:cells}
+\end{align}
+where \([v]_+=\max(0,v)\). Interpolation uses only measurements available by \(a\). The positive part represents nonnegative cumulative production increments for kinetic continuation. The signed value of \(z\) is retained to test whether the reconstructed conversion stock is admissible.
+
+\subsubsection{Learning capacity and adapting the remaining reserve}
+A short trajectory alone may provide little information on the extent of conversion still possible. To transfer historical information between assays of the same substrate, AAOC represents the working methane capacity \(B\) by a substrate-specific distribution. Write \(\log B\sim N(\log B_s,\sigma^2)\) with \(B_s>0\), \(\sigma>0\). The conditional median given \(B>z\) is
+\begin{equation}
+ B^*=
+ \begin{cases}
+ B_s\exp\!\left[\sigma\Phi^{-1}\!\left(
+ \dfrac{1+\Phi((\log z-\log B_s)/\sigma)}{2}\right)\right],&z>0,\\
+ B_s,&z\le 0 ,
+ \end{cases}
+ \label{eq:plateau}
+\end{equation}
+where \(\Phi\) is the standard normal distribution function. Indeed, half the probability above \(z\) lies below \(B^*\), so its unconditional cumulative probability is \((1+F_B(z))/2\). Conditioning on production to date excludes capacity values inconsistent with the observed state without requiring a terminal observation from the target bottle.
+
+The difference between the conditional capacity and current production gives the pooled reserve \(R_0=B^*-z\). When an assay is still producing substantial methane near its typical capacity, recent activity provides additional evidence of remaining production. Define the activity-adjusted reserve
+\begin{equation}
+ R=\sqrt{R_0^2+\alpha^2\nu_2^2},\qquad B_{\rm eff}=z+R .
+ \label{eq:reserve}
+\end{equation}
+The Euclidean combination supplies an activity-dependent scale for remaining production. It ensures \(R\ge\alpha\nu_2\), while
+\(R-R_0=\alpha^2\nu_2^2/(R+R_0)\) becomes small relative to \(R_0\) when recent activity is weak. The resulting effective capacity \(B_{\rm eff}\) is a forecast parameter, rather than the conditional median itself, and can change as new measurements become available.
+
+\subsubsection{Autocatalytic continuation and kinetic admissibility}
+To convert the estimated reserve into a finite-horizon forecast, AAOC represents local conversion as the interaction of remaining capacity and a growing effective conversion stock. For a fixed effective plateau and catalytic stock \(c>0\), consider the local conversion equation
+\begin{equation}
+ \dot x=\kappa(B_{\rm eff}-x)(x+c),\qquad \kappa>0 .
+ \label{eq:law}
+\end{equation}
+The stock \(c\) allows conversion at \(x=0\). It represents effective initial conversion capacity in units of specific methane production, not a directly measured microbial population. Write \(u=z+c\). The forecast uses the net branch only if
+\begin{equation}
+                     u>\nu_1+\nu_2 . \label{eq:domain}
+\end{equation}
+This is the strict positivity condition for the earliest reconstructed stock. A positive current stock alone does not ensure admissibility.
+
+\noindent
+For a trajectory satisfying Eq.~\eqref{eq:law} on the two intervals with exact nonnegative increments and satisfying Eq.~\eqref{eq:domain}, the log-odds decrements
+\begin{align}
+ \ell_2&=\log\frac{R+\nu_2}{R}+\log\frac{u}{u-\nu_2},\\
+ \ell_1&=\log\frac{R+\nu_2+\nu_1}{R+\nu_2}
+          +\log\frac{u-\nu_2}{u-\nu_2-\nu_1}
+\end{align}
+both equal \(\kappa(B_{\rm eff}+c)\delta\). For accumulated log-odds decline \(\Lambda\ge0\) beyond the origin, the net increment is
+\begin{equation}
+ D(R,u,\Lambda)=\frac{R(1-e^{-\Lambda})}{1+(R/u)e^{-\Lambda}} .
+ \label{eq:increment}
+\end{equation}
+\par
+
+For \(O=(B_{\rm eff}-x)/(x+c)\), differentiation gives
+\(d\log O/dt=-\kappa(B_{\rm eff}+c)\). The successive odds are
+\((R+\nu_2+\nu_1)/(u-\nu_2-\nu_1)\), \((R+\nu_2)/(u-\nu_2)\) and \(R/u\). Taking log ratios gives the two expressions. At the future time the odds equal \((R/u)e^{-\Lambda}\). Solving for \(x\) and subtracting \(z\) gives Eq.~\eqref{eq:increment}.
+
+
+The analytical continuation identifies the local rate conditional on the assumed capacity and effective conversion stock. For any admissible pair, the last positive increment alone can be matched by choosing \(\kappa=\ell_2/[\delta(B_{\rm eff}+c)]\). This explains why a short record gives limited information about the plateau.
+
+\subsubsection{Rate adaptation and inoculum contribution}
+Changes in conversion activity between the two observation intervals appear as unequal log-odds decrements. AAOC uses this difference to adapt the subsequent rate rather than assuming that the latest observed rate persists unchanged. Let \(q\) be \(\log(\ell_2/\ell_1)\) clipped to \([-3,3]\), with \(q=0\) if either decrement is at most \(10^{-9}\). For trend exponent \(\gamma\ge0\), acceleration factor \(0\le\eta\le1\) and rate floor \(\lambda>0\), use
+\begin{equation}
+ L=\ell_2\exp\{\gamma[\min(q,0)+\eta\max(q,0)]\},\qquad
+ \Lambda=\frac{h}{\delta}\max(L,\lambda\delta).
+ \label{eq:trend}
+\end{equation}
+The rate floor allows continued conversion when sparse measurements leave the latest interval nearly flat; it assumes that some production continues even in the absence of an appreciable latest increment. The coefficient \(\eta\) attenuates increases in rate because an unusually large latest increment already raises \(R\). Figure~\ref{fig:mechanism} separates these two effects.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{fig01_mechanism.pdf}
+\caption{Activity-dependent reserve and rate adaptation (\(\alpha=0.5,\eta=0.75\)). (a) Reserves normalized by the latest positive increment. (b) Log rate multiplier divided by the trend exponent before applying the rate floor. Dashed lines show unadjusted responses.}\label{fig:mechanism}
+\end{figure}
+
+Gross methane includes the inoculum contribution, which is estimated separately from the substrate continuation. For a nonnegative background let \(e=[b(a)-b(a-\delta)]_+\) and \(R_b=\rho b(a)\), with \(\rho>0\). First-order depletion of this reserve gives
+\begin{equation}
+ D_b=R_b\left[1-\left(\frac{R_b}{R_b+e}\right)^{h/\delta}\right],
+ \qquad
+ \hat g=\frac{D(R,u,\Lambda)+rD_b}{Q}.
+ \label{eq:gross}
+\end{equation}
+Take \(D_b=0\) when \(R_b=0\) in the idealized equation. The factor \(R_b/(R_b+e)\) is the fraction remaining over the latest interval. In the admissible branch, \(0\le D\le R\) and \(0\le D_b\le R_b\), so the forecast cannot exceed \((R+rR_b)/Q\) for the current prefix.
+
+\subsubsection{Forecasting when net continuation is inadmissible}
+Blank correction can yield a reconstructed stock that is incompatible with the positive-stock assumption, particularly when inoculum production is large relative to substrate production. When Eq.~\eqref{eq:domain} fails, AAOC uses the observed gross methane curve directly instead of evaluating undefined logarithms. Let \(\tau=t/a\) and fit \(f(\tau)=P(1-e^{-k\tau})\) to \([V(a\tau)-V(0)]/A\) over the observed prefix. Predict
+\begin{equation}
+                 \hat g=f(1+h/a)-f(1).
+\end{equation}
+Because the fitted response already includes inoculum methane, this branch does not add \(D_b\). Branch selection uses only first-period measurements and calibrated constants. The two rules need not be continuous at the switching boundary.
+
+\subsubsection{Supervised calibration and batch-specific adaptation}
+AAOC learns the shared parameters
+\(\theta=(\log c,\log\rho,\log\lambda,\gamma,\log\sigma)\) and the class medians \(B_s\) from historical input--response pairs. The kinetic law and forecast equations prescribe the functional structure, while the fitted parameters determine how historical production characteristics are transferred to a new batch. We use two stages to separate calibration of the common kinetic scale from the response to recent activity. In the first stage we minimize a working loss over training batches,
+\begin{equation}
+ {\cal L}(\theta,\mathbf B)=
+ \frac{\sum_i w_i|\tilde g_i(\theta,\mathbf B)-g_i|}{\sum_i w_i}.
+ \label{eq:loss}
+\end{equation}
+The calibration function \(\tilde g_i\) uses the pooled reserve \(R_0\), the same trend exponent for both signs and positive numerical floors on the reconstructed stocks. This keeps the loss defined throughout the parameter search. The second stage applies Eqs.~\eqref{eq:reserve}--\eqref{eq:gross} and the domain rule with \(\alpha=0.5\) and \(\eta=0.75\). These two design coefficients were selected empirically. This two-stage strategy separates numerical learning of shared and substrate-specific parameters from empirical specification of the structural adjustments; the complete deployed rule is not jointly optimized. After specification, the shared parameters and class medians remain fixed for prediction, whereas the conditional plateau, activity-adjusted reserve, local rate and branch choice are computed from the new batch's available measurements. This is adaptation of the forecast to the observed state, not online retraining. Section~\ref{sec:cohorts} distinguishes the records that informed structural specification from those reserved for post-specification evaluation.
+
+\subsection{Laboratory separation and evaluation design}\label{sec:cohorts}
+An outcome-independent hash of laboratory identifiers allocated the European sample to development (664 bottles, 69 tests, 22 laboratories) and holdout (437 bottles, 38 tests, 12 laboratories). Development used five outer folds of whole laboratories with 17 or 18 training laboratories per fold. No test from a withheld site entered its training fold. Grouping addresses the dependence of records collected under common conditions \citep{roberts}. All subsequent cohorts used the same fit to the full development sample.
+
+The global evaluation sample contained 183 bottles from 23 laboratories in 39 laboratory-rounds. The reference sample contained 69 bottles from six laboratories in 12 laboratory-rounds. We used the round as the test within a laboratory. We excluded neither difficult trajectories nor laboratories on the basis of prediction error.
+
+We distinguish parameter fitting from structural design. Only development responses entered numerical calibration and comparator tuning. We examined errors in development, the European holdout and the global evaluation sample when choosing the domain rule, reserve adjustment and asymmetric trend. The holdout was scored following an amendment to the evaluation plan. Consequently, the development, holdout and global evaluation cohorts informed the architecture, even though only development responses entered numerical fitting. Throughout this study, holdout denotes laboratories excluded from parameter fitting, not a fully independent test of the finalized structure. We fixed the forecast rule and recorded predictions for the reference sample before extracting its endpoint volumes. This post-specification sample provides a separate check within the global campaign; it is the strongest evidence available here for performance after structural development.
+
+\subsection{Estimation and implementation}
+For a bottle of feed \(s\) in test \(t\) at laboratory \(\ell\), let \(N_{\ell ts}\) be the number of bottles of that feed, \(F_{\ell t}\) the number of feeds in the test and \(T_\ell\) the number of tests at that laboratory. We set
+\begin{equation}
+ w_i=(T_\ell F_{\ell t} N_{\ell ts})^{-1},\qquad
+ L_{\ell m}=\sum_{i\in\ell}w_i\left|\hat g_{im}-g_i\right|.
+ \label{eq:score}
+\end{equation}
+Replicate bottles from a single laboratory or substrate should not dominate a comparison intended to assess performance across laboratories. The hierarchical weighting therefore gives each laboratory total weight one. The primary criterion is the arithmetic mean of \(L_{\ell m}\) over laboratories. A secondary criterion uses the same weights and multiplies each absolute error by \(A_i\) to obtain mL. We also report signed error (forecast minus observation) and the median laboratory MAE. We recompute the weights for every subset.
+
+We initialized \(\theta=(3.9,0,-2,0.3,-1.8)\) and the five class medians at \(320,370,380,470,260\) mL g\(^{-1}\) VS, respectively. Four cycles alternated a classwise grid search over 150 to 900 in steps of 10 with a Nelder--Mead search over the shared parameters \citep{neldermead}. Parameter evaluations were clipped between \((0,-3,-6,0,-4)\) and \((12,3,0,2,0)\). The simplex search used tolerances \(10^{-3}\) on parameters and \(10^{-7}\) on loss, with at most 2,000 iterations per cycle. The alternating search is a local optimization procedure for the nonconvex working loss. The code floors small kinetic stocks and reserves at \(10^{-3}\) in their specific units and caps the conditional quantile probability at \(1-10^{-12}\). The domain test precedes numerical clipping in the deployed net branch.
+
+\subsection{Benchmark models}
+We compared AAOC with 12 forecasts on identical bottles. Persistence predicts zero additional output. The last-slope method extends the nonnegative final observed slope. A class median uses the weighted median training gain. Three independent kinetic fits use the first-order curve defined above, a shifted Gompertz curve and a shifted logistic curve. For the latter two, \(f(\tau)=P[H(k(\tau-d))-H(-kd)]\), where \(H(v)=\exp(-e^{-v})\) or \(H(v)=(1+e^{-v})^{-1}\). We minimized squared residuals on 17 equally spaced prefix fractions. Bounds were \(10^{-4}\le P\le100\), \(0.001\le k\le40\) for first order, and \(0.05\le k\le40\), \(-2\le d\le3\) for the sigmoids. We used two sigmoid starts at \(d=0.15,0.85\). If all starts failed to converge in 500 function evaluations, we allowed 5,000 further evaluations per start. The AAOC gross branch uses exactly the first-order comparator.
+
+The remaining six methods use regression on early-curve and loading features. We included ridge regression, extremely randomized trees (ExtraTrees) \citep{geurts}, XGBoost \citep{chen}, CatBoost with squared and absolute loss \citep{prokhorenkova}, and an augmented ExtraTrees fit. Tree ensembles are strong benchmarks for structured tabular data \citep{grinsztajn}. The augmented fit examines whether explicitly providing the net increments and related quantities to an empirical learner narrows the difference from AAOC. We report both ExtraTrees configurations throughout.
+
+The common predictors comprise eight interpolated volume fractions, origin and horizon information, last observation gap, log reading count, log anchor volume, recent slope forecast, first-order and Gompertz forecasts, nine local extrapolation summaries (\ref{app:features}), class indicators and eight loading or blank summaries. The latter comprise \(Q,r,rb(a)\), the scaled second-half blank slope, blank count, \(S,I\) and \(z\). Missing blank summaries in these predictors are zero with a zero count. The augmented fit adds \(z,\nu_1,\nu_2,e,b(a)\), including a second copy of \(z\) and using training-only blank imputation for these additions. Measurement-method identifiers were omitted throughout to keep the comparison consistent across campaigns.
+
+Four inner folds of training laboratories selected settings by weighted absolute error. All learners used raw or \(\log(1+g)\) labels with inverse transformation before scoring. Ridge used standardized features and penalties of \(0.01,0.1,1,10\) times the training sample size. Ensembles used 160 trees. ExtraTrees minimum leaf sizes were 2, 8 and 24. XGBoost depths were 2, 4 and 6, and CatBoost depths were 3 and 5, both with learning rate 0.05. Predictions were bounded below at zero.
+
+\subsection{Uncertainty and component analysis}
+For each ExtraTrees comparison we report \(d_\ell=L_{\ell,\mathrm{AAOC}}-L_{\ell,\mathrm{trees}}\), the number of negative differences and the descriptive interval
+\(\bar d\pm t_{0.975,n-1}s_d/\sqrt{n}\) across \(n\) laboratories. These descriptive summaries treat laboratories as sampling units and condition on the fitted models; they do not account for structural exploration or dependence induced by overlapping training sets. Campaigns are therefore reported separately, and overlapping feed and round subsets are not interpreted as independent replications.
+
+We examined three single changes while holding the calibrated constants fixed. Setting \(\alpha=0\) removes recent activity from the reserve. Setting \(\eta=1\) treats positive and negative trends symmetrically. Replacing the domain branch by numerical clipping applies the same log-odds formula even when the reconstructed stock is nonpositive. The last calculation measures the consequences of ignoring Eq.~\eqref{eq:domain} and has no kinetic interpretation outside that domain.
+
+\section{Results and discussion}
+\subsection{Predictive performance across laboratory cohorts}
+AAOC achieved the lowest laboratory-balanced mean absolute error (MAE) in fractional gain and methane volume among the 13 compared methods in all four cohorts (Table~\ref{tab:panel}). The most informative comparison concerns the post-specification reference cohort, in which AAOC attained a fractional MAE of \ReferenceOdds{} and a volume MAE of 32.0 mL, compared with \ReferenceTrees{} and 44.2 mL for ExtraTrees. These correspond to reductions of 27.0\% and 27.6\%, respectively. Feature-augmented ExtraTrees was the closest comparator on both scales (0.05230 and 34.2 mL), yielding a smaller fractional-error reduction of 6.0\%. The paired laboratory differences (Table~\ref{tab:paired}) remain uncertain for both comparisons: their descriptive intervals include zero. The reference cohort therefore establishes competitive predictive performance after specification rather than definitive superiority over the strongest augmented learner.
+
+The larger development-stage cohorts characterize the performance of the architecture under broader experimental heterogeneity. In grouped development cross-validation, AAOC achieved \DevelopmentOdds{}, compared with 0.18613 for augmented ExtraTrees and \DevelopmentTrees{} for standard ExtraTrees. In the European holdout, AAOC achieved \HoldoutOdds{} versus \HoldoutTrees{} for ExtraTrees, a reduction of 22.4\%. In the global evaluation cohort, mean error decreased from \EvaluationTrees{} to \EvaluationOdds{} (25.5\%). The corresponding volume errors for AAOC were 63.4 and 98.0 mL; XGBoost was the nearest competitor on the volume scale in the global evaluation cohort (130.0 mL). These comparisons describe performance at laboratories excluded from parameter estimation but must be interpreted in light of their role in structural development.
+
+\newcommand{\paneltable}[3]{\begin{table}[tbp]\centering\small
+\caption{#2}\label{#3}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lrrrr@{}}\toprule
+Model & Development & Holdout & Evaluation & Reference\\\midrule
+\tabrows{#1}\bottomrule\end{tabular}\end{adjustbox}\end{table}}
+\begin{table}[tbp]\centering\small
+\caption{Laboratory-balanced forecast errors across cohorts. Panel A reports fractional MAE normalized by methane at the forecast origin; panel B reports MAE in additional gross methane (mL). Development and holdout belong to the European campaign; evaluation and reference belong to the global campaign. Lower values are better.}\label{tab:panel}\label{tab:volume}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lrrrr@{}}\toprule
+Model & Development & Holdout & Evaluation & Reference\\\midrule
+\multicolumn{5}{@{}l}{\textbf{A. Fractional MAE}}\\
+\tabrows{panel}\midrule
+\multicolumn{5}{@{}l}{\textbf{B. Volume MAE (mL)}}\\
+\tabrows{volume}\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+
+The comparison with independently fitted kinetic curves provides insight into the value of learning from historical assays. For the European holdout, AAOC reduced fractional MAE relative to first-order, Gompertz and logistic fitting by 79.6\%, 69.0\% and 71.0\%, respectively. Incomplete records can be consistent with different capacity and rate combinations, a difficulty that motivates early parameter estimation and historical prediction in BMP research \citep{dasilva,stromberg}. AAOC instead supplies a capacity scale learned across assays and estimates the local rate conditional on that scale. Its 65.4\% lower error than the class median predictor in the same cohort also illustrates the value of accounting for the individual production trajectory rather than relying on a typical historical response. These comparisons support the integrated learning architecture; they do not isolate the effect of pooling from that of the specific continuation rule.
+
+Comparisons of empirical AI and kinetic models have also been reported for municipal solid waste digestion assays \citep{avinash2024}. Tree ensembles provide a demanding benchmark because they can learn nonlinear relationships among early curve, substrate and loading features \citep{grinsztajn,ganeshan2024}. The close performance of augmented ExtraTrees in the reference cohort indicates that informative kinetic descriptors are valuable even in an empirical regression model. AAOC embeds the relationship between these descriptors, remaining capacity and subsequent methane production directly in the predictor. This offers a complementary approach to the data preparation and hyperparameter optimization strategies studied for dynamic methane prediction \citep{meola,meola2025}, with the present comparison specifically addressing finite-horizon batch forecasting.
+
+\subsection{Forecasting under laboratory heterogeneity}
+AAOC outperformed ExtraTrees at 11 of 12 European holdout laboratories, 13 of 23 global evaluation laboratories and five of six reference laboratories (Table~\ref{tab:paired}). The distribution of paired errors (Fig.~\ref{fig:labs}) clarifies how these differences translate into cohort-level performance. The largest reductions in the global evaluation cohort occurred at E03, E22 and E10, whereas ExtraTrees performed better at E20, E01 and E24. Although AAOC achieved the lower mean error, its median laboratory MAE was 0.0844 compared with 0.0746 for ExtraTrees. Its aggregate advantage therefore reflects, in part, the reduction of large errors at particular laboratories rather than uniformly better performance. Signed errors were negative for both methods in the holdout, global evaluation and reference cohorts, indicating mean underprediction on the fractional scale.
+
+Interlaboratory studies have demonstrated that differences in BMP procedures and measurement quality can produce substantial variability in inferred kinetics \citep{hafner2020,hafner2022,hafner2026}. The present results extend the predictive perspective on this variability: even for represented substrates, the utility of a learned kinetic structure depends on the laboratory trajectories to which it is applied. Reporting the mean, median, signed error and paired laboratory differences distinguishes the typical laboratory experience from the effect of occasional large forecast errors. Both matter when assessing a predictor intended for use across assay facilities.
+
+\begin{table}[tbp]\centering\small
+\caption{Laboratory-level performance. Panel A reports paired fractional MAE differences (AAOC minus comparator), descriptive 95\% intervals and the number of laboratories with lower AAOC error. Panel B reports median laboratory MAE and laboratory-balanced signed fractional error (negative indicates underprediction). Trees denotes standard ExtraTrees; augmented includes additional net features.}\label{tab:paired}\label{tab:distribution}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrrrr@{}}\toprule
+\multicolumn{6}{@{}l}{\textbf{A. Paired laboratory differences}}\\
+Sample & Comparator & Mean & Lower & Upper & Wins\\\midrule
+\tabrows{paired}\bottomrule
+\end{tabular}\end{adjustbox}
+\par\medskip
+\begin{tabular}{@{}lrrrr@{}}\toprule
+\multicolumn{5}{@{}l}{\textbf{B. Distribution and bias}}\\
+&\multicolumn{2}{c}{Median MAE}&\multicolumn{2}{c}{Signed error}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Sample & AAOC & Trees & AAOC & Trees\\\midrule
+\tabrows{distribution}\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{fig02_laboratories.pdf}
+\caption{Paired laboratory differences in fractional MAE (AAOC minus ExtraTrees). Negative values favor AAOC. Laboratories are ordered within each cohort; vertical scales differ between panels.}\label{fig:labs}
+\end{figure}
+
+\subsection{Substrate and campaign effects}
+Substrate-specific results reveal an important difference in the predictive value of the architecture (Table~\ref{tab:subsets}). In the global evaluation cohort, AAOC reduced the cellulose error from 0.2209 to 0.1431 relative to ExtraTrees (35.2\%). For wheat straw, ExtraTrees instead achieved 0.1238 compared with 0.1309 for AAOC. Cellulose is a defined reference substrate, whereas wheat straw is a heterogeneous lignocellulosic material. Multiple fractions with different accessibility and degradation rates can generate transitions in the cumulative methane trajectory, motivating multi-pool kinetic models for complex substrates \citep{brule,ware}. Such behavior offers a plausible explanation for why a local single-pool continuation may be less informative for some straw assays. Substrate composition, preparation, inoculum activity and measurement conditions were not experimentally isolated in this comparison, so the observed difference cannot be attributed to a particular biochemical mechanism.
+
+In the reference cohort, AAOC achieved lower mean error than standard ExtraTrees for both cellulose and straw (0.0431 versus 0.0543 and 0.0646 versus 0.1065, respectively), with only five laboratories contributing straw data. The relative ordering therefore depends on more than substrate identity. Round two included only cellulose among the eligible classes, so round differences also reflect changes in substrate representation, laboratory participation and curve shape. The findings reinforce the need to evaluate intelligent digestion models across substrate and laboratory conditions rather than relying on aggregate error alone. They complement the emphasis on heterogeneous feedstocks in recent commercial-scale machine learning studies \citep{long2025}, while addressing a distinct batch-assay prediction problem.
+
+\begin{table}[tbp]\centering\small
+\caption{Global campaign subsets. The final three columns give laboratory-balanced fractional MAE. Trees denotes ExtraTrees and Augmented includes the net features. Each bottle contributes to both a feed and a round summary.}\label{tab:subsets}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrrrrr@{}}\toprule
+Group & Subset & Labs & Bottles & AAOC & Trees & Augmented\\\midrule
+\tabrows{subsets}\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+
+\subsection{Contribution of learning and kinetic adaptation}
+The all-development fit gave \(c=50.88\) mL g\(^{-1}\) VS, \(\rho=1.0003\), \(\lambda=0.1311\) d\(^{-1}\), \(\gamma=0.8457\) and \(\sigma=0.1508\). Fitted class medians in CEL, SA, SB, SC and SD order were 320, 340, 340, 460 and 260 mL g\(^{-1}\) VS. The fitted medians summarize the capacity information that supports finite-horizon prediction for the represented substrates. Unlike conventional BMP kinetic parameters, they are estimated from subsequent-increment forecasting errors and are not estimates of ultimate methane yield. They illustrate how the architecture learns substrate-specific characteristics alongside common parameters that govern how such information is used for a new batch.
+
+\paneltable{restrictions}{Single-component restrictions with calibration held fixed. Each entry is laboratory-balanced fractional MAE. Numerical clipping replaces the gross branch only where the log-odds domain fails.}{tab:restrictions}
+The most consistent component effect was the adjustment of remaining capacity using recent methane production (Table~\ref{tab:restrictions}). Removing it increased mean error in every cohort, from 0.04917 to 0.06877 in the post-specification reference cohort, an increase of 39.9\%. In the global evaluation cohort, 47 admissible bottles had a latest net increment greater than the pooled reserve, of which 46 contained cellulose. In these circumstances, the conditional historical capacity alone leaves a small reserve despite appreciable ongoing methane production. The activity adjustment increases the effective reserve using precisely this information, allowing the forecast to respond to differences between individual trajectories and the typical behavior of their substrate class. The result supports the integration of historical capacity and local production activity rather than treating a learned substrate scale as fixed for every bottle. Because the component restrictions retain the calibrated constants, they characterize the deployed architecture rather than independently reoptimized alternatives.
+
+The rate adjustment addresses a different forecasting issue: an unusually large latest increment influences both the estimated reserve and the local rate. Attenuating positive rate trends limits their combined effect. The symmetric trend produced slightly lower errors in the holdout and reference cohorts, whereas damping acceleration was most beneficial in the global evaluation cohort, particularly at E22. These contrasting outcomes indicate that the value of rate asymmetry is condition dependent, unlike the consistent mean benefit of activity adjustment.
+
+The gross methane branch was required for six bottles, all in round two at E03 and E17. At E03, estimated inoculum production exceeded the gross measurement, resulting in a negative current stock even after including the effective catalyst. At E17, the current stock was positive but the reconstructed earlier stock was negative. The two groups of three bottles had mean observed fractional gains of 0.030 and 0.810, respectively; the gross branch predicted 0.019 and 0.793. Replacing the branch with numerical clipping increased the global evaluation MAE from 0.13889 to 0.17148. The admissibility test is therefore useful both mathematically, by avoiding undefined logarithms, and empirically for these particular trajectories. It identifies inconsistency with the assumed kinetic representation, not proof of a measurement error. This distinction is important because unusual methane curves can originate from multiple experimental and biological factors \citep{koch,hafner2026}.
+
+The influence of the laboratories requiring the gross branch was examined by excluding E03 and E17, giving errors of \OmitTwoOdds{} and \OmitTwoTrees{} for AAOC and ExtraTrees. Further exclusion of E22 reversed the ranking (\OmitThreeOdds{} versus \OmitThreeTrees{}). These outcome-informed sensitivity comparisons reveal the concentration of the global evaluation advantage among influential laboratories; all eligible records remain in the principal comparisons. Further tests of the fixed architecture are needed to establish whether the behavior observed in these six bottles and the selected rate coefficient transfers to other measurement conditions.
+
+\subsection{Engineering implications and scope of application}
+Finite-horizon methane forecasts complement BMP determination by providing an estimate of production expected before a subsequent observation. In a laboratory monitoring multiple batches, the predicted additional gross volume could be used to anticipate gas handling requirements, prioritize observations and identify trajectories that warrant closer examination. The estimated reserve, recent net increments and kinetic branch provide explicit descriptors for interpreting why a forecast changes. This differs from using feature importance alone to explain an empirical regression prediction and is consistent with the broader movement towards integrating mechanistic and data-driven approaches in digestion modeling \citep{ge2024,murali2026}. The descriptors are phenomenological model quantities rather than independently measured microbial or biochemical states.
+
+The net branch uses fixed-size arithmetic once the available measurements have been summarized. The gross branch requires a curve fit, precomputed for all bottles in the benchmarking implementation because it is also a comparator. The architecture thus provides a compact way of reusing historical assay information when predicting new assays of represented substrates, without refitting a complete saturation curve in the admissible branch. More generally, the mathematical formulation can apply to repeated saturating conversion processes with a meaningful common output scale. Scaling all output-valued variables and parameters consistently leaves the odds ratios, trend and fractional gain unchanged; rescaling time with inverse rescaling of \(\lambda\) also preserves the forecast. Numerical tolerances and calibration grids must follow the chosen units, and new substrate classes require their own capacity estimates.
+
+The scope of the present evidence follows from the evaluation design. The forecasts are retrospective, with origins and endpoints concentrated around the first and second weeks. Their performance in prospective scheduling, resource savings or standardized assay shortening has not been established. Moreover, the single-pool representation presumes a finite production reserve and synchronized background measurements; repeated feeding, changing inoculum exposure or substantial reversible losses can violate those assumptions. The rate floor can overpredict a genuinely stalled batch. The reported laboratory intervals describe paired errors, not predictive uncertainty for an individual bottle. The results therefore concern batch assays of represented substrates, not new substrate classes or continuous and full-scale digesters.
+
+A next step is prospective evaluation with the forecast horizon and data availability recorded at issuance, including subsequent gas corrections and comparison against fixed measurement schedules. Independent campaigns with additional substrates and a separately calibrated pooled kinetic baseline would help distinguish the benefits of historical pooling from those of the particular continuation architecture. Multi-pool extensions and prediction intervals could further address heterogeneous conversion behavior and uncertainty. These directions build on the present findings while preserving the distinction between forecasting ongoing methane production and certifying ultimate BMP.
+
+\section{Conclusions}
+AAOC integrates substrate-specific production characteristics learned from historical anaerobic digestion assays with the conversion activity observed in individual batches. Its conditional reserve, analytical autocatalytic continuation and kinetic admissibility criterion provide an interpretable alternative to independent kinetic curve fitting and empirical regression. Across two international campaigns, AAOC achieved the lowest mean laboratory-balanced fractional and volume errors among 13 methods in all four cohorts. In the post-specification reference cohort, fractional MAE was 0.04917 versus 0.05230 for feature-augmented ExtraTrees; the paired differences remained uncertain. Activity adjustment consistently improved mean accuracy, while substrate and laboratory effects highlighted the importance of experimental heterogeneity. The findings support kinetic learning for finite-horizon methane forecasting from incomplete batch records. Future work should evaluate the fixed architecture prospectively and across independent campaigns, extend it to additional substrates and quantify predictive uncertainty for assay monitoring.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Egberto F. Selerio Jr.} contributed to conceptualization, methodology, software, validation, formal analysis, investigation, resources, data curation, writing -- original draft, writing -- review and editing, visualization, supervision, project administration and funding acquisition.
+
+\section*{Funding and acknowledgments}
+This work was funded by the Department of Science and Technology of the Philippines through the Engineering Research and Development for Technology scholarship awarded to Egberto F. Selerio Jr. at the University of San Carlos.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data and code availability}
+The \href{https://github.com/sashahafner/BMP-kinetics-paper-2022}{European archive} \citep{hafner2022} and \href{https://github.com/AU-BCE-EE/Hafner-2026-IL-BMP}{global archive} \citep{hafner2026} provide the measurements. The analysis code, exact source revisions, numerical evidence and original manuscript build are distributed in release v2.0.0 of the \href{https://github.com/egbertoselerio1997/censored-autocatalytic-forecasting/releases/tag/v2.0.0}{software repository}, archived under the Zenodo collection DOI \doi{10.5281/zenodo.25121366}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+ChatGPT (OpenAI) was used to assist with language editing, manuscript organization and literature search. The author is responsible for reviewing and verifying the final content.
+
+\appendix
+\section{Predictors and reproducibility}\label{app:features}
+For the common regression predictors we interpolated \(V(ja/8)/A\) at \(j=0,\ldots,7\) and included \(a,h\), the last sampling gap, the logarithm of the prefix count and \(\log A\). The recent slope uses the last two actual readings. For each window fraction \(w\in\{1/4,3/8,1/2\}\), set \(m=\lceil h/(wa)\rceil\). Let \(d,s\) be the two most recent gross increments, each truncated below at zero, over adjacent intervals of width \(h/m\), divided by \(A\), with \(s\) the latest. The three local summaries are the tangent \(ms\) and two extrapolations. If \(s\le d\), the extrapolations are \(d\sum_{j=2}^{m+1}(s/d)^j\) and \(ms\), taking zero when \(d=0\). Otherwise they are \(ms\) and \(ms+(s-d)m(m+1)/2\). These are curve descriptors and carry no coverage probability.
+
+The full development fit selected minimum leaf sizes 2 and 8 for common and augmented ExtraTrees, depth 2 for XGBoost, depth 3 for each CatBoost loss and a penalty multiplier of 0.01 for ridge. The squared-loss CatBoost fit used raw gain. The other five fitted regressors used the log-transformed response. All ensemble random seeds were 2026. The archived code contains the fold assignments, numerical tolerances and exact software dependencies needed to reconstruct the comparisons.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+\end{document}

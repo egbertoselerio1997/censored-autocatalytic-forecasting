@@ -1,14 +1,24 @@
 # Experiments
 
-[reproduce.py](reproduce.py) runs development fits in dependency order, then forecasts and scores the fixed later campaign. Run individual modules from the project root with `uv run --locked python -B -m <module>`.
+Run the [complete reproduction](reproduce.py) from the root with `uv run --locked python -m experiments.reproduce`.
+The pinned input files and bottle-level results are regenerated locally. A complete run replaces
+derived study outputs. It leaves the historical transfer lock and reference records alone.
 
-| Stage | Modules in execution order |
-| --- | --- |
-| Development inputs | `scripts.acquire` |
-| Original comparison | `methane_forecast.benchmark`, `methane_forecast.inventory`, `methane_forecast.reference`, `methane_forecast.elasticity`, `experiments.learning_curve`, `experiments.sludge_case`, `experiments.benchmark_checks` |
-| Odds comparison | `methane_forecast.odds`, then `methane_forecast.odds diagnostics` |
-| Additional development redesigns | `methane_forecast.panel_forecasts`, `methane_forecast.reserve_update`, `methane_forecast.resistance_odds`, `methane_forecast.flow_consistency` |
-| Frozen transfer | `experiments.global_transfer freeze`, then `experiments.global_transfer score` |
-| Article evidence | `manuscript.export_data`, then `manuscript.render` |
+1. [Acquisition](../scripts/acquire.py) downloads and verifies the European sources. The benchmark module constructs development features.
+2. [Study](study.py) cross-validates AAOC and all 12 comparators with whole-laboratory folds. It uses the same calibration and regression search on all development data to forecast the other three groups. The later campaign uses separate E and R identifiers. Cohort-prefixed bottle IDs prevent collisions between archives.
+3. The study saves fold-specific settings, all-development settings, forecasts and four scored datasets in `results/study/`. It does not mix responses across cohorts.
+4. [Export](../manuscript/export_data.py) checks sample counts, completeness and laboratory separation and generates numerical evidence. [Render](../manuscript/render.py) regenerates the article and checks every table row in the PDF.
 
-[global_transfer.py](global_transfer.py) hashes the protocol, training evidence, implementation, forecast rows and fitted settings before score release. Each run scores only explicitly selected target pairs. A fresh reproduction generates its own lock; it cannot overwrite an existing freeze. The original holdout is not part of any runner. [RESEARCH_PLAN.md](../RESEARCH_PLAN.md) records the exact sampling and inference rules.
+The [model](../src/methane_forecast/activity.py) takes a calibrated parameter vector, class medians,
+prefix summaries and the gross first-order forecast. The [calibration and rate routines](../src/methane_forecast/odds.py)
+are shared with diagnostic experiments. [Global transfer](global_transfer.py) supplies comparator tuning,
+including the net-feature ExtraTrees control, and [benchmark checks](benchmark_checks.py) supplies absolute-loss CatBoost.
+
+## Design provenance
+
+The [exploration record](revision_results/README.md) documents how design choices were made and why the
+two main transfer samples are exploratory. Its development benchmark used a different feature panel.
+Use the article tables for the common 13-method comparison. The archived reference code, protocol and
+original file hashes are retained to audit the choice made before reference outcomes were extracted.
+The standalone learning-curve, sludge, panel, resistance and other research modules are optional
+diagnostics. None is needed for the article build.

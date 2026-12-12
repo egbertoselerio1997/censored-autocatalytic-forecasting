@@ -1,5 +1,7 @@
 # Acquisition
 
-[acquire.py](acquire.py) verifies the pinned older interlaboratory source and writes the schedule cohort, development methane readings and development-only loading and blank summaries. `--refresh` rebuilds those local files. It does not export reserved outcome volumes.
-
-The [global archive loader](../src/methane_forecast/global_archive.py) checks source hashes and parses only permitted prefix or target values. The [transfer runner](../experiments/global_transfer.py) calls it separately during freeze and scoring. [Data attribution](../data/README.md) lists source licenses.
+The [European loader](acquire.py) writes the schedule roster, development readings and loading summaries.
+Use `uv run --locked python -m scripts.acquire --refresh` to refresh those files. The
+[study runner](../experiments/study.py) constructs the held-out inputs separately and uses the
+[global loader](../src/methane_forecast/global_archive.py) for evaluation and reference laboratories.
+The loaders verify pinned source hashes. See [source attribution](../README.md#data-and-attribution).

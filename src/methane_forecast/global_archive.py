@@ -25,7 +25,7 @@ def source():
     return setup, blob
 
 
-def schedule(setup, blob):
+def schedule(setup, blob, group="E"):
     timing = pd.read_csv(verified(blob, GAS_SHA), usecols=[*UNITS, "time_d"])
     units = timing[UNITS].drop_duplicates()
     if (setup.bottle_id.duplicated().any() or setup[UNITS].isna().any().any()
@@ -33,8 +33,8 @@ def schedule(setup, blob):
         raise ValueError("Gas observations must identify one matching bottle, round and submission")
     eligible = qualify(timing.rename(columns={"bottle_id": "bottle", "time_d": "day"}))
     roster = setup.merge(eligible, left_on="bottle_id", right_index=True, validate="one_to_one")
-    roster = roster[roster.lab_id.str.startswith("E") & roster.substrate.isin(FEEDS)]
-    if (len(roster), roster.lab_id.nunique(), roster.groupby(["lab_id", "test"]).ngroups) != (183, 23, 39):
+    roster = roster[roster.lab_id.str.startswith(group) & roster.substrate.isin(FEEDS)]
+    if group == "E" and (len(roster), roster.lab_id.nunique(), roster.groupby(["lab_id", "test"]).ngroups) != (183, 23, 39):
         raise ValueError("The declared transfer cohort changed")
     return roster.sort_values("bottle_id"), timing
 
@@ -55,8 +55,8 @@ def readings(blob, allowed):
     return pd.DataFrame(result, columns=["bottle", "day", "volume"])
 
 
-def load_prefixes(setup, blob):
-    cohort, _ = schedule(setup, blob)
+def load_prefixes(setup, blob, group="E"):
+    cohort, _ = schedule(setup, blob, group)
     # Separate files can represent different test setups; never borrow their blanks.
     key = ["lab_id", "test", "set", "file_id"]
     blanks = setup.loc[setup.substrate == "Blank"].merge(

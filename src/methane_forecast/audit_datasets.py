@@ -57,7 +57,7 @@ def qualify(readings):
     return joined[(joined.n_positive_prefix >= 3) & (joined.anchor_day >= 5)]
 
 
-def archive():
+def archive(partition="development"):
     def load(name, cols, **kwargs):
         blob = verified(fetch(BASE + name), HASHES[name])
         return pd.read_csv(blob, usecols=cols, **kwargs).rename(columns={
@@ -80,12 +80,12 @@ def archive():
     if len(order) <= 12:
         raise ValueError("Too few eligible laboratories for the reserved partition")
     cohort["partition"] = np.where(cohort.lab.isin(order[:12]), "reserved", "development")
-    dev = vols.merge(cohort.loc[cohort.partition == "development", ["bottle", "target_day"]],
+    dev = vols.merge(cohort.loc[cohort.partition == partition, ["bottle", "target_day"]],
                      on="bottle", validate="many_to_one")
     dev = dev[(dev.day <= 7) | (dev.day == dev.target_day)].copy()
     dev["gross_methane_ml"] = pd.to_numeric(dev.pop("cvCH4"), errors="raise")
     if not np.isfinite(dev.gross_methane_ml).all():
-        raise ValueError("Nonfinite development volume")
+        raise ValueError("Nonfinite methane volume")
     dev["role"] = np.where(dev.day <= 7, "prefix", "target")
     return cohort.sort_values("bottle"), dev.drop(columns="target_day").sort_values(["bottle", "day"])
 

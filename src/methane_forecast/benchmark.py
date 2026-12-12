@@ -65,6 +65,11 @@ def kinetic(time, vol, end, family):
             for p in starts]
     converged = [f for f in fits if f.success]
     if not converged:
+        # Continue from the same prefix-only fits on difficult, nearly flat curves.
+        retries = [least_squares(lambda p: curve(u,p)-prefix, f.x, bounds=bounds,
+                                 max_nfev=5000) for f in fits]
+        converged = [f for f in retries if f.success]
+    if not converged:
         raise RuntimeError(f"No {family} fit converged")
     par = min(converged, key=lambda fit: fit.cost).x
     return max(0., curve(end/a, par)-curve(1., par))
@@ -88,11 +93,11 @@ def features(time, vol, end):
     return f
 
 
-def dataset():
-    c = pd.read_csv(ROOT/"data/archive_cohort.csv").query("partition=='development'").set_index("bottle")
-    r = pd.read_csv(ROOT/"data/development_readings.csv")
-    if set(c.index)!=set(r.bottle) or c.lab.nunique()!=22:
-        raise ValueError("Development cohort mismatch")
+def dataset(partition="development", readings=None):
+    c = pd.read_csv(ROOT/"data/archive_cohort.csv").query("partition == @partition").set_index("bottle")
+    r = pd.read_csv(ROOT/"data/development_readings.csv") if readings is None else readings
+    if set(c.index)!=set(r.bottle) or c.lab.nunique()!={"development":22,"reserved":12}[partition]:
+        raise ValueError("Cohort mismatch")
     rows = []
     for b,g in r.groupby("bottle"):
         info = c.loc[b]
@@ -103,7 +108,14 @@ def dataset():
         v = p.gross_methane_ml.to_numpy()
         if v[-1]<=0:
             raise ValueError(f"Undefined fractional target for bottle {b}")
-        f = features(p.day.to_numpy(),v,info.target_day)
+        time = p.day.to_numpy()
+        carried = time[0] > 0 and partition == "reserved"
+        if carried:
+            time, v = np.r_[0., time], np.r_[v[0], v]
+        f = features(time, v, info.target_day)
+        if partition == "reserved":
+            f["carried_origin"] = carried
+            f["logistic"] = kinetic(time, v, info.target_day, "logistic")
         rows.append(dict(**info.to_dict(),bottle=b,anchor=v[-1],gain=t.gross_methane_ml.iloc[0]/v[-1]-1,**f))
     return pd.DataFrame(rows)
 

@@ -1,0 +1,13 @@
+name,value
+DevelopmentOdds,0.14093
+DevelopmentTrees,0.19721
+HoldoutOdds,0.08244
+HoldoutTrees,0.10629
+EvaluationOdds,0.13889
+EvaluationTrees,0.18653
+OmitTwoOdds,0.1472
+OmitTwoTrees,0.1586
+OmitThreeOdds,0.1460
+OmitThreeTrees,0.1424
+ReferenceOdds,0.04917
+ReferenceTrees,0.06738

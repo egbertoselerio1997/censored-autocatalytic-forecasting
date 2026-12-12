@@ -1,0 +1,20 @@
+{
+  "title": "Kinetics-informed machine learning for early methane production forecasting in batch anaerobic digestion",
+  "upload_type": "software",
+  "description": "<p>Software, manuscript and reproducible evidence for activity-adjusted odds continuation (AAOC). This study evaluates short-horizon forecasts of cumulative methane against 12 kinetic, statistical and machine-learning comparators across two interlaboratory campaigns. It includes grouped validation, separate evaluation and reference samples, component analyses and a verified LaTeX build.</p><p>Funded by the Department of Science and Technology of the Philippines through the Engineering Research and Development for Technology scholarship awarded to Egberto F. Selerio Jr. at the University of San Carlos.</p>",
+  "creators": [
+    {
+      "name": "Selerio Jr., Egberto F.",
+      "affiliation": "Engineering Research and Development for Technology, University of San Carlos, Cebu City, Philippines"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "cumulative production",
+    "forecasting",
+    "anaerobic digestion",
+    "interlaboratory evaluation",
+    "autocatalytic kinetics"
+  ]
+}

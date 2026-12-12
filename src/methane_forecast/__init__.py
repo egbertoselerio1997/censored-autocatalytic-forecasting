@@ -1,1 +1,1 @@
-"""Laboratory-grouped forecasts of second-week methane accumulation."""
+"""Activity-adjusted odds continuation for forecasting cumulative production."""

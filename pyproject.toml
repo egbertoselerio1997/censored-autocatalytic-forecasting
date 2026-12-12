@@ -1,7 +1,7 @@
 [project]
 name = "methane-forecast"
-version = "0.1.0"
-description = "Censored autocatalytic odds continuation for batch methane assays"
+version = "2.0.0"
+description = "Activity-adjusted odds continuation for forecasting cumulative production"
 readme = "README.md"
 requires-python = ">=3.14.5,<3.15"
 dependencies = [

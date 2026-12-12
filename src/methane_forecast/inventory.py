@@ -24,9 +24,9 @@ def prefix_volumes(bottle_ids):
     return pd.read_csv(selected)
 
 
-def prepare_loading():
+def prepare_loading(partition="development"):
     truststore.inject_into_ssl()
-    cohort=pd.read_csv(ROOT/"data/archive_cohort.csv").query("partition=='development'")
+    cohort=pd.read_csv(ROOT/"data/archive_cohort.csv").query("partition == @partition")
     def load(f,cols):
         return pd.read_csv(verified(fetch(BASE+f),HASHES[f]),usecols=cols)
     meta=load("bottles.csv",["test.id","bottle.id","substrate","m.inoc.vs","m.sub.vs"])
@@ -40,7 +40,7 @@ def prepare_loading():
     joined=cohort.merge(meta,left_on=["bottle","test_id","substrate"],
                         right_on=["bottle.id","test.id","substrate"],validate="one_to_one")
     if len(joined)!=len(cohort) or not (joined[["m.sub.vs","m.inoc.vs"]]>0).all().all():
-        raise ValueError("Missing or nonpositive loading in the development cohort")
+        raise ValueError("Missing or nonpositive loading in the cohort")
     rows=[]
     for _,r in joined.iterrows():
         a=r.anchor_day
